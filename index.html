@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Codigo postal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!--La verdad el dia de ayer que estaba trabajando en ubiqum, nos dejaban una actividad muy parecida a esta, sin embargo ayer era llamar a todos los elementos de una base de
+datos con JSON, hoy cambiamos eso por usar Javascript y Fetch "que tambien es un punto de dicha actividad", entonces ahora fue como auxiliarme de lo que habiamos hecho en clase
+y ya cambiar secciones y partes puntuales, me auxilie con la ia para la parte grafica porque aun en el css tengo muchas fallas-->
+
+
+<div class="container">
+    <h1>Codigo postal</h1>
+
+    <form id="direccionForm">
+
+        <div class="form-group">
+            <label for="codigoPostal">Código Postal</label>
+            <div class="cp-busqueda">
+                <input type="text" id="codigoPostal" maxlength="5" required>
+                <button type="button" id="buscarCP" class="btn-secundario">
+                    Buscar código postal
+                </button>
+            </div>
+            <div id="errorCP" class="error-message"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="estado">Estado</label>
+            <select id="estado" disabled required>
+                <option value="">Seleccione estado</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+    <label for="alcaldia">Alcaldía</label>
+    <input type="text" id="alcaldia" disabled>
+</div>
+
+        <div class="form-group">
+            <label for="colonia">Colonia</label>
+            <select id="colonia" disabled required>
+                <option value="">Seleccione colonia</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="calle">Calle y número</label>
+            <input type="text" id="calle" required>
+        </div>
+
+        <div class="form-group">
+            <label for="referencia">Referencia para entrega</label>
+            <textarea id="referencia" rows="3" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primario">Guardar</button>
+
+        <div id="mensaje" class="error-message"></div>
+
+    </form>
+</div>
+
+<script>
+// SIMULACIÓN DE API
+
+async function obtenerDatosCP(cp) {
+
+    // Simulamos respuesta del servidor
+    const data = [
+        {
+            codigoPostal: "14200",
+            alcaldiaId: 12,
+            estado: "Ciudad de México",
+            estadoId: 9,
+            alcaldia: "Tlalpan",
+            tipoDeAsentamiento: "Colonia",
+            asentamiento: "Jardines del Ajusco"
+        },
+        {
+            codigoPostal: "14200",
+            alcaldiaId: 12,
+            estado: "Ciudad de México",
+            estadoId: 9,
+            alcaldia: "Tlalpan",
+            tipoDeAsentamiento: "Colonia",
+            asentamiento: "Héroes de Padierna"
+        }
+    ];
+
+    // Filtramos por CP
+    return data.filter(item => item.codigoPostal === cp);
+}
+
+// ELEMENTOS
+const codigoPostalInput = document.getElementById("codigoPostal");
+const estadoSelect = document.getElementById("estado");
+const coloniaSelect = document.getElementById("colonia");
+const alcaldiaInput = document.getElementById("alcaldia");
+const buscarBtn = document.getElementById("buscarCP");
+const mensaje = document.getElementById("mensaje");
+
+// BUSCAR
+buscarBtn.addEventListener("click", async () => {
+
+    const cp = codigoPostalInput.value.trim();
+
+    if (!/^\d{5}$/.test(cp)) {
+        mensaje.textContent = "Código postal inválido";
+        return;
+    }
+
+    const data = await obtenerDatosCP(cp);
+
+    if (!data.length) {
+        mensaje.textContent = "No se encontraron resultados";
+        return;
+    }
+
+    llenarDatos(data);
+});
+
+//LLENAR DATOS
+function llenarDatos(data) {
+
+    // Estado único ya que para el ejercicio uamos solo el de seleccionar un estado en postman y sobre ese trabajamos, tratar de llamar otro bloquea las demas acciones
+    const estadoUnico = data[0].estado;
+    estadoSelect.innerHTML = `<option value="${estadoUnico}">${estadoUnico}</option>`;
+    estadoSelect.disabled = false;
+
+    // Alcaldía
+    alcaldiaInput.value = data[0].alcaldia;
+
+    // Colonias
+    coloniaSelect.innerHTML = '<option value="">Seleccione colonia</option>';
+
+    data.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.asentamiento;
+        option.textContent = item.asentamiento;
+        coloniaSelect.appendChild(option);
+    });
+
+    coloniaSelect.disabled = false;
+}
+
+// GUARDAR DATOS, PARA ELLO OBTENEMOS LOS ELEMENTOS DE NUESTRO  JSON
+document.getElementById("direccionForm")
+.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const direccionJSON = {
+        codigoPostal: codigoPostalInput.value.trim(),
+        estado: estadoSelect.value,
+        alcaldia: alcaldiaInput.value,
+        colonia: coloniaSelect.value,
+        calle: document.getElementById("calle").value.trim(),
+        referencia: document.getElementById("referencia").value.trim()
+    };
+
+    console.log("JSON Final:", direccionJSON);
+
+    mensaje.style.color = "green";
+    mensaje.textContent = "Dirección guardada correctamente ✔";
+});
+</script>
+
+</body>
+</html>
